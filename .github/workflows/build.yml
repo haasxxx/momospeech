@@ -1,40 +1,42 @@
-name: Build Momo speech APK
+name: Build Momo Speech 2.0 APK
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'Momo-speech-project.zip'
-      - '.github/workflows/build.yml'
+      - "MomoSpeech2.zip"
+      - ".github/workflows/build.yml"
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
 
-      - name: Unpack Android project
-        run: |
-          unzip -o Momo-speech-project.zip -d .
-          ls -la
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: "17"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: "8.9"
 
-      - name: Build debug APK
-        run: gradle --no-daemon assembleDebug
+      - name: Unpack project ZIP
+        run: |
+          mkdir momo-project
+          unzip MomoSpeech2.zip -d momo-project
+
+      - name: Build APK
+        working-directory: momo-project
+        run: gradle --no-daemon :app:assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: momo-speech-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: Momo-speech-2.0-debug-apk
+          path: momo-project/app/build/outputs/apk/debug/app-debug.apk
